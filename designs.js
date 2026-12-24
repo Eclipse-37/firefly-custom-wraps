@@ -113,6 +113,19 @@ const Designs = (() => {
     throw Error('尚未导入图案。');
   }
 
+  function stackArtwork(layers) {
+    // Keep the shared template clipping path on the parent. Each child stays
+    // independently editable, including the portions outside the white zones.
+    const boards='<defs><clipPath id="board">'+full('white')+'</clipPath></defs>';
+    return boards+layers.map(({mode,x,y,angle,zoom,mirror,image},i)=>{
+      if((mode!=='custom'&&!Object.hasOwn(samples,mode))||
+        ![x,y,angle,zoom].every(Number.isFinite)||zoom<=0)throw Error('无效的图层。');
+      const transform=`translate(${x} ${y}) rotate(${angle}) scale(${mirror?-zoom:zoom} ${zoom}) translate(-512 -512)`;
+      const n=id2(i+1),body=makeArt(mode,null,image);
+      return `<g id="layer-${n}" inkscape:groupmode="layer" inkscape:label="${n} · ${headings[mode]}" transform="${transform}">\n<g clip-path="url(#board)">${body}</g>\n</g>`;
+    }).join('\n');
+  }
+
   function layered(sheet, mode, art, clear=false) {
     const mask=sheet.parts.map(p=>p.d).join('');
     const layer=(name,body,attrs='')=>`<g inkscape:groupmode="layer" inkscape:label="${name}" ${attrs}>\n${body}\n</g>\n`;
@@ -125,6 +138,6 @@ ${layer('01 · 底色',paper)}
 ${layer('02 · '+headings[mode],art,'id="artwork" clip-path="url(#paint)"')}
 ${layer('03 · 分区参考 · 导出前隐藏',`<g fill="none" stroke="#FF4A68" stroke-width="1">${outlines}</g>`+labels(sheet.parts),'id="guide" style="display:none"')}`);
   }
-  return {svg, samples, headings, makeArt, layered};
+  return {svg, samples, headings, makeArt, stackArtwork, layered};
 })();
 if (typeof module !== 'undefined') module.exports=Designs;

@@ -5,6 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const W=require('./core.js');
 const designs=require('./designs.js');
+const layers=require('./layers.js');
 
 // Artificial rectangles, a hole and diagonally touching squares.
 // No vehicle data or third-party fixtures are required.
@@ -57,6 +58,49 @@ for(const name of Object.keys(designs.headings)) {
 block(0,0,1,1,white);
 test.throws(()=>W.decode(sheet));
 console.log('Passed · synthetic masks, holes, orientation sheets, PNG compositing and SVG sources');
+
+// Project snapshots share photos but never mutate an older transform or order.
+const blank={layers:[],index:-1},demo={mode:'orbit'};
+const a={mode:'custom',name:'<script>'},b={mode:'custom'},c={mode:'custom'};
+const preview=layers.sample(blank,demo);
+const single=layers.add(preview,[a]);
+test.deepEqual(single.layers,[{source:a,...layers.home}]);
+const batch=layers.add(preview,[a,b]);
+test.deepEqual(batch.layers.map(l=>l.source),[a,b]);
+test(batch.layers[0].x<batch.layers[1].x);
+const extra=layers.add(batch,[c]);
+test.deepEqual(extra.layers.slice(0,2),batch.layers);
+test.equal(layers.current(extra).source,c);
+const edited=layers.change(layers.select(extra,0),{angle:90,mirror:true,x:110});
+test.equal(edited.layers[1],extra.layers[1]);
+test.equal(extra.layers[0].angle,0);
+const moved=layers.move(edited,1);
+test.deepEqual(moved.layers.map(l=>l.source),[b,a,c]);
+test.equal(layers.current(moved),edited.layers[0]);
+const replaced=layers.change(moved,{source:b});
+test.deepEqual(layers.current(replaced),{...edited.layers[0],source:b});
+test.deepEqual(layers.remove(replaced).layers.map(l=>l.source),[b,c]);
+test.deepEqual(layers.remove(single),blank);
+test.equal(layers.move(extra,1),extra);
+test.equal(layers.move(edited,-1),edited);
+test.equal(layers.change(single,layers.home),single);
+const backdrop=layers.sample(edited,demo);
+test.deepEqual(backdrop.layers.map(l=>l.source),[demo,a,b,c]);
+const newBackdrop=layers.sample(backdrop,{mode:'shore'});
+test.deepEqual(newBackdrop.layers.slice(1),edited.layers);
+const stack=backdrop.layers.map(({source,...position},i)=>({
+  ...position,mode:source.mode,name:source.name,image:'data:image/png;base64,AA'+i+'='
+}));
+const svg=designs.layered(model,'custom',designs.stackArtwork(stack));
+test.equal((svg.match(/inkscape:groupmode="layer"/g)||[]).length,7);
+test.equal((svg.match(/<image /g)||[]).length,3);
+test.match(svg,/id="spark"/);
+test.match(svg,/id="layer-02"[^>]+translate\(110 512\) rotate\(90\) scale\(-0.5 0.5\)/);
+test(svg.indexOf('AA1=')<svg.indexOf('AA2='));
+test.doesNotMatch(svg,/<script/i);
+test.throws(()=>designs.stackArtwork([{...stack[1],image:'data:image/svg+xml,<svg/>'}]));
+test.throws(()=>designs.stackArtwork([{...stack[1],angle:'"><script>'}]));
+console.log('Passed · batches, append, selection, transforms, reorder, replace, remove, samples and layered SVG');
 
 // Drive the over-budget paths without needing a graphical browser. Both
 // encoders must preserve a 1024 px sheet and a clear, unpainted margin.

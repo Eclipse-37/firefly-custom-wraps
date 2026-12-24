@@ -5,16 +5,17 @@
   const N=Wrap.N;
   const canvas=$('preview'),stage=canvas.getContext('2d');
   const modes=Object.keys(Designs.samples);
-  const def=()=>({mode:modes[demo],x:N/2,y:N/2,angle:0,zoom:1,mirror:false});
   const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
   const kb=n=>(Math.ceil(n/100)/10).toLocaleString('zh-CN',{maximumFractionDigits:1})+' KB';
   const mime='image/svg+xml';
   const photos=new Map(),history=[],future=[];
   const pointers=new Map();
-  let demo=0,sheet,settings=def(),chart=null,gesture,rangeStart;
-  let loading=0,version=0,delay,frame,notice,customName='',stored=false;
-  const active=()=>chart||settings.mode;
-  const equal=(a,b)=>Object.keys(a).every(k=>a[k]===b[k]);
+  let demo=0,sheet,project={layers:[],index:-1},chart=null,gesture,rangeStart;
+  let loading=0,version=0,delay,frame,notice,stored=false;
+  let pending=Promise.resolve(),imports=0,openSamples=false,hideSelection,lastWheel=0;
+  const current=()=>Layers.current(project);
+  const active=()=>chart||(Layers.hasPhotos(project)?'custom':current()?.source.mode);
+  const sample=mode=>({mode,img:photos.get(mode),name:Designs.headings[mode],thumb:'examples/'+mode+'.svg'});
   function tell(text) {
     clearTimeout(notice);
     $('notice').textContent=text;
@@ -121,7 +122,7 @@
         catch{tell('浏览器未允许保存模板。本次可以编辑，重新打开时需再次选择。');}
       }
       if(ticket!==loading)return;
-      if(!sheet)settings=def();
+      if(!sheet)project=Layers.sample(project,sample(modes[demo]));
       sheet=model;
       photos.set('zones',zones);
       chart=null;
@@ -142,45 +143,68 @@
     invalidate();
     finishGesture();
     sheet=null;stored=false;chart=null;
-    photos.delete('custom');photos.delete('zones');
+    project={layers:[],index:-1};openSamples=false;
+    photos.delete('zones');
     $('clear').checked=false;
-    $('thumb').removeAttribute('src');
-    $('filename').textContent=customName='';
+    $('stack').replaceChildren();
     history.length=future.length=0;
     stage.clearRect(0,0,N,N);
     display();
   };
   $('change').onclick=()=>{$('storage').close();$('template').click();};
   $('open').onclick=()=>$('template').click();
-  $('custom').onclick=$('replace').onclick=()=>$('art').click();
+  $('custom').onclick=()=>$('art').click();
+  $('replace').onclick=()=>$('replacement').click();
+  $('showSamples').onclick=()=>{openSamples=!openSamples;controls();};
 
-  async function loadArt(file) {
-    const ticket=++loading;
-    try {
-      if(!/\.(png|jpe?g|webp|svg)$/i.test(file.name)&&!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type))
-        throw Error('请使用 PNG、JPG、JPEG、WebP 或 SVG 图案。');
-      const img=await imageOf(/\.svg$/i.test(file.name)?file.slice(0,file.size,mime):file);
-      if(ticket!==loading||!sheet)return;
-      finishGesture();
-      photos.set('custom',img);
-      const ratio=Math.min(1,160/Math.max(img.naturalWidth,img.naturalHeight));
-      const thumb=workCanvas(Math.max(1,Math.round(ratio*img.naturalWidth)),Math.max(1,Math.round(ratio*img.naturalHeight)));
-      thumb.getContext('2d').drawImage(img,0,0,thumb.width,thumb.height);
-      $('thumb').src=thumb.toDataURL();
-      customName=file.name;
-      $('filename').textContent=file.name;
-      $('mine').title=file.name+' · '+img.naturalWidth+' × '+img.naturalHeight+' px';
-      chart=null;
-      // Discard stale history referring to the previous file, so a big photo
-      // can be released immediately. The browser never persists user artwork.
-      history.length=future.length=0;
-      settings={...def(),mode:'custom'};
-      update();
-    }catch(err){if(ticket===loading)tell(err.message);}
+  function raster(img,limit) {
+    const ratio=Math.min(1,limit/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=workCanvas(Math.max(1,Math.round(ratio*img.naturalWidth)),Math.max(1,Math.round(ratio*img.naturalHeight)));
+    const ctx=c.getContext('2d');
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(img,0,0,c.width,c.height);
+    return c.toDataURL('image/png');
   }
-  for(const [id,load] of [['template',loadTemplate],['art',loadArt]])$(id).onchange=e=>{
-    const file=e.target.files[0];e.target.value='';
-    if(file)load(file);
+  async function readArt(file) {
+    if(!/\.(png|jpe?g|webp|svg)$/i.test(file.name)&&!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type))
+      throw Error('请使用 PNG、JPG、JPEG、WebP 或 SVG 图案。');
+    const img=await imageOf(/\.svg$/i.test(file.name)?file.slice(0,file.size,mime):file);
+    return {mode:'custom',img,name:file.name,thumb:raster(img,128)};
+  }
+  // Decode sequentially in file order, even when two drops arrive rapidly.
+  // A batch is a single undo step. Never let a late result replace another layer.
+  function loadArt(files,replace) {
+    const target=sheet;
+    imports++;
+    invalidate();
+    $('importHint').textContent='读取中…';
+    $('measure').textContent='正在读取图片…';
+    message('');
+    pending=pending.then(async()=>{
+      const sources=[];
+      let issue='';
+      for(const file of files){
+        if(!target||target!==sheet)return;
+        try{sources.push(await readArt(file));}
+        catch(err){issue=err.message;}
+      }
+      if(target!==sheet)return;
+      if(!sources.length){tell(issue);return;}
+      finishGesture();
+      const index=project.layers.findIndex(l=>l.source===replace);
+      if(replace&&index<0){tell('待替换的图层已移除。');return;}
+      chart=null;openSamples=false;
+      commit(replace?Layers.change(Layers.select(project,index),{source:sources[0]}):Layers.add(project,sources));
+      if(issue)tell('已添加 '+sources.length+' 张，另有 '+(files.length-sources.length)+' 张无法读取。');
+    }).catch(err=>tell(err.message)).finally(()=>{
+      if(!--imports){$('importHint').textContent='可多选';update();}
+    });
+  }
+  for(const id of ['template','art','replacement'])$(id).onchange=e=>{
+    const files=[...e.target.files];e.target.value='';
+    if(!files.length)return;
+    if(id==='template')loadTemplate(files[0]);
+    else loadArt(files,id==='replacement'?current()?.source:null);
   };
   window.addEventListener('dragover',e=>{
     if(!e.dataTransfer.types.includes('Files'))return;
@@ -189,12 +213,14 @@
   window.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drag');});
   window.addEventListener('drop',e=>{
     e.preventDefault();document.body.classList.remove('drag');
-    const file=e.dataTransfer.files[0];
-    if(file&&!document.querySelector('dialog[open]'))(sheet?loadArt:loadTemplate)(file);
+    const files=[...e.dataTransfer.files];
+    if(!files.length||document.querySelector('dialog[open]'))return;
+    if(sheet)loadArt(files);
+    else loadTemplate(files[0]);
   });
 
-  function shape(s=settings) {
-    const img=photos.get(s.mode);
+  function shape(s) {
+    const img=s.source.img;
     const ratio=N/Math.max(img.naturalWidth,img.naturalHeight)*s.zoom;
     const w=img.naturalWidth*ratio,h=img.naturalHeight*ratio;
     const a=s.angle*Math.PI/180;
@@ -208,15 +234,17 @@
       art.drawImage(photos.get(chart),0,0,N,N);
       return;
     }
-    const {w,h,a,img}=shape();
     art.clearRect(0,0,N,N);
-    art.save();
-    art.translate(settings.x,settings.y);
-    art.rotate(a);
-    if(settings.mirror)art.scale(-1,1);
     art.imageSmoothingQuality=pointers.size||rangeStart?'medium':'high';
-    art.drawImage(img,-w/2,-h/2,w,h);
-    art.restore();
+    for(const layer of project.layers) {
+      const {w,h,a,img}=shape(layer);
+      art.save();
+      art.translate(layer.x,layer.y);
+      art.rotate(a);
+      if(layer.mirror)art.scale(-1,1);
+      art.drawImage(img,-w/2,-h/2,w,h);
+      art.restore();
+    }
   }
   function showPreview(){
     frame=0;
@@ -249,16 +277,23 @@
   }
   function layeredArtwork() {
     if(chart)return Designs.makeArt(chart,sheet);
-    if(settings.mode==='custom')return Designs.makeArt('custom',sheet,artwork.toDataURL('image/png'));
-    const {x,y,zoom,angle,mirror,mode}=settings;
-    const transform=['translate('+x+' '+y+')','rotate('+angle+')',
-      'scale('+(mirror?-zoom:zoom)+' '+zoom+')','translate(-512 -512)'].join(' ');
-    return '<g transform="'+transform+'">'+Designs.makeArt(mode,sheet)+'</g>';
+    return Designs.stackArtwork(project.layers.map(({source,...position})=>{
+      // Cache just the portable working copy. PNG rendering always uses the
+      // decoded original; arbitrary SVG text and filenames never enter markup.
+      if(source.mode==='custom')source.png??=raster(source.img,2048);
+      return {...position,mode:source.mode,image:source.png};
+    }));
   }
   async function encode(rev){
     if(!sheet||rev!==version)return;
     cancelAnimationFrame(frame);frame=0;
     try {
+      if(!chart&&!current()){
+        showPreview();
+        $('measure').textContent='等待添加图片';
+        message('添加图片或选择示例后即可下载。');
+        return;
+      }
       paint();
       const rgba=art.getImageData(0,0,N,N).data,clear=$('clear').checked;
       let visible=false;
@@ -270,8 +305,6 @@
         message('移回图案或选择「完整」重新居中。',true);
         return;
       }
-      const svg=Designs.layered(sheet,active(),layeredArtwork(),clear);
-      provide('svg',new Blob([svg],{type:mime}));
       const out=await WrapPNG.optimize(canvas,data,()=>version===rev);
       if(rev!==version)return;
       if(!out||out.blob.size>WrapPNG.target)throw Error('车机 PNG 超出 950 KB，请重新调整。');
@@ -286,6 +319,12 @@
       $('measure').textContent='PNG · '+kb(out.blob.size);
       message(out.reduced?'已自动精简色彩以控制大小，SVG 工作稿保留原有色彩。':
         clear?'透明背景为试验选项，请在车机确认效果。':'下载后请在萤火虫 App 上传原文件。');
+      try{
+        const svg=Designs.layered(sheet,active(),layeredArtwork(),clear);
+        provide('svg',new Blob([svg],{type:mime}));
+      }catch{
+        message('已生成 PNG，分层 SVG 生成失败，请尝试较小的图片。',true);
+      }
     }catch(err){
       if(rev!==version)return;
       $('measure').textContent='导出失败';
@@ -293,11 +332,77 @@
     }
   }
 
+  function layerControls() {
+    const {layers,index}=project,s=current(),custom=Layers.hasPhotos(project);
+    $('panelTitle').textContent=chart?'车身校准':custom?'图层 · '+layers.length:'选择图案';
+    $('custom').parentElement.hidden=!!chart;
+    $('showSamples').hidden=!custom;
+    $('showSamples').setAttribute('aria-expanded',String(openSamples));
+    $('samples').hidden=!!chart||(custom&&!openSamples);
+    $('customRow').hidden=!!chart||!custom;
+    $('raise').disabled=index===layers.length-1;
+    $('lower').disabled=index<=0;
+    $('hint').textContent=chart?'校准图保持原始坐标':!s?'添加图片或选择示例':
+      (layers.length>1?'点选图层，':'')+'拖动图案，滚轮或双指缩放';
+    $('selection').hidden=!!chart||layers.length<2;
+    canvas.classList.toggle('locked',!!chart||!s);
+    const stack=$('stack');
+    if(!custom){stack.replaceChildren();return;}
+    // The DOM reads top to bottom. Do not rebuild thumbnails on every drag.
+    const rows=stack.children;
+    if(rows.length!==layers.length||layers.some((l,i)=>rows[layers.length-1-i].source!==l.source)){
+      stack.replaceChildren(...layers.map(({source},i)=>{
+        const row=$('layerRow').content.firstElementChild.cloneNode(true);
+        row.source=source;
+        row.dataset.layer=i;
+        row.querySelector('img').src=source.thumb;
+        row.querySelector('span').textContent=source.name;
+        row.title=source.name+' · '+source.img.naturalWidth+' × '+source.img.naturalHeight+' px';
+        row.setAttribute('aria-label','第 '+(i+1)+' 层，'+source.name);
+        row.onclick=()=>selectLayer(i);
+        return row;
+      }).reverse());
+    }
+    const selected=rows[layers.length-1-index];
+    if(selected.id==='mine')return;
+    for(const row of rows){
+      const picked=row===selected;
+      row.setAttribute('aria-pressed',String(picked));
+      row.id=picked?'mine':'';
+      row.querySelector('span').id=picked?'filename':'';
+    }
+    const top=selected.offsetTop-stack.offsetTop;
+    if(top<stack.scrollTop)stack.scrollTop=top;
+    else if(top+selected.offsetHeight>stack.scrollTop+stack.clientHeight)
+      stack.scrollTop=top+selected.offsetHeight-stack.clientHeight;
+  }
+  function showSelection() {
+    const box=$('selection');
+    if(box.hidden)return;
+    const s=current(),{w,h}=shape(s);
+    const pct=n=>n*100/N+'%';
+    Object.assign(box.style,{width:pct(w),height:pct(h),left:pct(s.x),top:pct(s.y),
+      transform:'translate(-50%, -50%) rotate('+s.angle+'deg)'});
+    clearTimeout(hideSelection);
+    box.classList.add('active');
+    hideSelection=setTimeout(()=>box.classList.remove('active'),1100);
+  }
   function controls() {
-    const s=settings;
+    const s=current();
     $('undo').disabled=!!chart||!history.length;
     $('redo').disabled=!!chart||!future.length;
-    $('reset').disabled=!!chart||equal(s,{...def(),mode:s.mode});
+    $('reset').disabled=!!chart||!s||Layers.change(project,Layers.home)===project;
+    $('reset').title=project.layers.length>1?'重置当前图层':'重置构图';
+    $('reset').setAttribute('aria-label',$('reset').title);
+    layerControls();
+    for(const b of document.querySelectorAll('button[data-mode]'))
+      b.setAttribute('aria-pressed',String(b.dataset.mode===(chart||s?.source.mode)));
+    $('tune').hidden=!!chart||!s;
+    $('calibration').hidden=!chart;
+    $('chartName').textContent=chart?Designs.headings[chart]:'';
+    $('chartHelp').textContent=chart==='zones'?'观察编号、白箭头和黄点，确认区域与方向。':'记录接缝两侧的格号，核对错位与拉伸。';
+    $('frame').classList.toggle('alpha',$('clear').checked);
+    if(!s||chart)return;
     $('flip').setAttribute('aria-pressed',String(s.mirror));
     $('percent').textContent=Math.round(s.zoom*100)+'%';
     $('degrees').textContent=s.angle+'°';
@@ -310,81 +415,94 @@
       const progress=(range.valueAsNumber-Number(range.min))/(Number(range.max)-Number(range.min));
       range.style.setProperty('--progress',(progress*100)+'%');
     }
-    $('customRow').hidden=!customName;
-    $('custom').hidden=!!customName;
-    $('mine').setAttribute('aria-pressed',String(active()==='custom'));
-    for(const b of document.querySelectorAll('button[data-mode]'))
-      b.setAttribute('aria-pressed',String(b.dataset.mode===active()));
-    $('tune').hidden=!!chart;
-    $('calibration').hidden=!chart;
-    $('chartName').textContent=chart?Designs.headings[chart]:'';
-    $('chartHelp').textContent=chart==='zones'?'观察编号、白箭头和黄点，确认区域与方向。':'记录接缝两侧的格号，核对错位与拉伸。';
-    canvas.classList.toggle('locked',!!chart);
-    $('frame').classList.toggle('alpha',$('clear').checked);
-    $('hint').textContent=chart?'校准图保持原始坐标':'拖动图案，滚轮或双指缩放';
   }
   function update(){
     if(!sheet)return;
     invalidate();
     controls();
-    $('measure').textContent='正在生成…';
+    showSelection();
+    $('measure').textContent=imports?'正在读取图片…':'正在生成…';
     message('');
     frame=requestAnimationFrame(showPreview);
     const rev=version;
-    if(!pointers.size&&!rangeStart)delay=setTimeout(()=>encode(rev),140);
+    if(!imports&&!pointers.size&&!rangeStart)delay=setTimeout(()=>encode(rev),140);
   }
   function remember(start) {
-    if(!start||equal(start,settings))return;
+    if(!start||start===project)return;
     history.push(start);
     if(history.length>72)history.shift();
     future.length=0;
+    // Bound history's detached decoded images as well as the step count.
+    // The current work and the most recent undo are always retained.
+    const seen=new Set(project.layers.map(l=>l.source));
+    let pixels=0;
+    for(let i=history.length-1;i>=0;i--){
+      for(const {source} of history[i].layers){
+        if(seen.has(source))continue;
+        seen.add(source);
+        pixels+=source.img.naturalWidth*source.img.naturalHeight;
+      }
+      if(pixels>32000000&&i<history.length-1){history.splice(0,i+1);break;}
+    }
   }
-  function edit(change) {
-    const previous=settings;
-    settings={...settings,...change};
+  function selectLayer(index) {
+    const changed=gesture&&!gesture.tap||rangeStart;
+    finishGesture();
+    project=Layers.select(project,index);
+    if(changed)update();
+    else{controls();showSelection();}
+  }
+  function commit(next) {
+    finishGesture();
+    const previous=project;
+    project=next;
     remember(previous);update();
   }
+  const edit=patch=>commit(Layers.change(project,patch));
   function travel(source,target) {
     if(!source.length||chart||pointers.size||rangeStart)return;
-    target.push(settings);settings=source.pop();update();
+    target.push(project);project=source.pop();lastWheel=0;update();
   }
   $('undo').onclick=()=>travel(history,future);
   $('redo').onclick=()=>travel(future,history);
-  $('reset').onclick=()=>edit({...def(),mode:settings.mode});
+  $('reset').onclick=()=>edit(Layers.home);
+  $('raise').onclick=()=>commit(Layers.move(project,1));
+  $('lower').onclick=()=>commit(Layers.move(project,-1));
+  $('remove').onclick=()=>commit(Layers.remove(project));
   function choose(id) {
     finishGesture();
     if(id==='zones'||id==='grid'){
       $('options').close();chart=id;
     }else{
-      chart=null;
-      if(settings.mode!==id){edit({...def(),mode:id});return;}
+      chart=null;openSamples=false;
+      if(id&&current()?.source.mode!==id){commit(Layers.sample(project,sample(id)));return;}
     }
     update();
   }
   for(const b of document.querySelectorAll('button[data-mode]'))b.onclick=()=>choose(b.dataset.mode);
-  $('mine').onclick=$('exitChart').onclick=e=>choose(e.currentTarget.id==='mine'?'custom':settings.mode);
+  $('exitChart').onclick=()=>choose();
   $('clear').onchange=update;
 
   function size(fill) {
-    const {a,w,h}=shape({...settings,zoom:1});
+    const {a,w,h}=shape({...current(),zoom:1});
     const f=Math.abs(Math.cos(a))+Math.abs(Math.sin(a));
     return fill?N*f/Math.min(w,h):N/Math.max(w*Math.abs(Math.cos(a))+h*Math.abs(Math.sin(a)),
       h*Math.abs(Math.cos(a))+w*Math.abs(Math.sin(a)));
   }
-  const zoomMax=()=>Math.max(16,size(true));
-  const zoomLimit=z=>clamp(z,Math.pow(2,-2.5),zoomMax());
+  const zoomMax=()=>Math.max(16,size(true),current().zoom);
+  const zoomLimit=z=>clamp(z,2**(+$('scale').min/100),zoomMax());
   $('fit').onclick=()=>edit({x:N/2,y:N/2,zoom:size(false)});
   $('fill').onclick=()=>edit({x:N/2,y:N/2,zoom:size(true)});
-  $('flip').onclick=()=>edit({mirror:!settings.mirror,angle:-settings.angle});
+  $('flip').onclick=()=>edit({mirror:!current().mirror,angle:-current().angle});
   $('rotate').onclick=()=>{
-    const a=settings.angle+90;
+    const a=current().angle+90;
     edit({angle:a>180?a-360:a});
   };
   for(const key of ['scale','angle']){
     $(key).oninput=e=>{
-      rangeStart??=settings;
+      rangeStart??=project;
       const n=+e.target.value;
-      settings=key==='scale'?{...settings,zoom:2**(n/100)}:{...settings,angle:n};
+      project=Layers.change(project,key==='scale'?{zoom:2**(n/100)}:{angle:n});
       update();
     };
     $(key).onchange=$(key).onblur=()=>{
@@ -397,6 +515,23 @@
     const rect=canvas.getBoundingClientRect();
     return {x:(e.clientX-rect.x)*N/rect.width,y:(e.clientY-rect.y)*N/rect.height};
   };
+  // A tap selects the uppermost visible pixel. Drag always acts on the
+  // chosen layer, including when another layer completely covers it.
+  const probe=workCanvas(1,1).getContext('2d',{willReadFrequently:true});
+  function hit(p) {
+    if(p.x<0||p.y<0||p.x>=N||p.y>=N||!sheet.coverage[Math.floor(p.y)*N+Math.floor(p.x)])return -1;
+    for(let i=project.layers.length-1;i>=0;i--){
+      const layer=project.layers[i],{w,h,a,img}=shape(layer);
+      const x=p.x-layer.x,y=p.y-layer.y;
+      const u=.5+(x*Math.cos(a)+y*Math.sin(a))*(layer.mirror?-1:1)/w;
+      const v=.5+(y*Math.cos(a)-x*Math.sin(a))/h;
+      if(u<0||v<0||u>=1||v>=1)continue;
+      probe.clearRect(0,0,1,1);
+      probe.drawImage(img,Math.floor(u*img.naturalWidth),Math.floor(v*img.naturalHeight),1,1,0,0,1,1);
+      if(probe.getImageData(0,0,1,1).data[3])return i;
+    }
+    return -1;
+  }
   function grip() {
     const [p,q=p]=pointers.values();
     return {x:(p.x+q.x)/2,y:(p.y+q.y)/2,d:Math.max(1,Math.hypot(q.x-p.x,q.y-p.y))};
@@ -412,34 +547,37 @@
     gesture=null;pointers.clear();
     if(rangeStart)remember(rangeStart);
     rangeStart=null;
+    lastWheel=0;
   }
   canvas.onpointerdown=e=>{
-    if(chart||e.button!==0||pointers.size===2)return;
+    if(chart||!current()||e.button!==0||pointers.size===2||rangeStart)return;
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId,point(e));
-    gesture={initial:gesture?.initial||settings,start:settings,grip:grip()};
+    gesture={initial:gesture?.initial||project,start:current(),grip:grip(),tap:pointers.size===1};
   };
   canvas.onpointermove=e=>{
     if(!pointers.has(e.pointerId))return;
     pointers.set(e.pointerId,point(e));
     const cur=grip(),{start,grip:prev}=gesture;
-    settings=anchored(prev,cur,start,start.zoom*cur.d/prev.d);
+    if(gesture.tap&&Math.hypot(cur.x-prev.x,cur.y-prev.y)*canvas.clientWidth/N<2)return;
+    gesture.tap=false;
+    project=Layers.change(project,anchored(prev,cur,start,start.zoom*cur.d/prev.d));
     update();
   };
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
     if(!pointers.delete(e.pointerId))return;
-    if(pointers.size) {gesture.start=settings;gesture.grip=grip();}
+    if(pointers.size) {gesture.start=current();gesture.grip=grip();}
+    else if(gesture.tap&&e.type==='pointerup')selectLayer(project.layers.length>1?hit(point(e)):project.index);
     else {finishGesture();update();}
   };
-  let lastWheel=0;
   canvas.addEventListener('wheel',e=>{
-    if(chart||pointers.size)return;
+    if(chart||!current()||pointers.size||rangeStart)return;
     e.preventDefault();
-    const p=point(e),old=settings;
+    const p=point(e),old=project,s=current();
     const delta=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?480:1);
-    settings=anchored(p,p,old,old.zoom*Math.exp(-delta*.0016));
+    project=Layers.change(old,anchored(p,p,s,s.zoom*Math.exp(-delta*.0016)));
     const t=performance.now();
-    if(t-lastWheel>260||!history.length||future.length)remember(old);
+    if(!lastWheel||t-lastWheel>260||!history.length||future.length)remember(old);
     lastWheel=t;
     update();
   },{passive:false});
@@ -452,10 +590,10 @@
       else travel(history,future);
       return;
     }
-    if(e.target!==canvas)return;
+    if(e.target!==canvas||!current())return;
     const d=e.shiftKey?10:1;
     const dir={ArrowUp:[0,-d],ArrowDown:[0,d],ArrowRight:[d,0],ArrowLeft:[-d,0]}[e.key];
-    if(dir){e.preventDefault();edit({x:settings.x+dir[0],y:settings.y+dir[1]});}
+    if(dir){e.preventDefault();edit({x:current().x+dir[0],y:current().y+dir[1]});}
   });
 
   try{

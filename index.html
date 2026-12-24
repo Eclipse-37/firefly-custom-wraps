@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob: 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Firefly 萤火虫 · 拉花贴贴</title>
-  <meta name="description" content="选一张图，给萤火虫做一套车机拉花。浏览器本地编辑，导出 1024 × 1024 PNG 和分层 SVG。">
+  <meta name="description" content="用喜欢的图片拼出萤火虫车机拉花。浏览器本地编辑，导出 1024 × 1024 PNG 和分层 SVG。">
   <link rel="stylesheet" href="style.css">
   <script defer src="core.js"></script>
   <script defer src="designs.js"></script>
   <script defer src="export.js"></script>
+  <script defer src="layers.js"></script>
   <script defer src="studio.js"></script>
 </head>
 <body>
@@ -31,6 +32,9 @@
   <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v2m0 3v2m0 4v2m0 3v2M8 5v14H2zm8 0v14h6z"/></symbol>
   <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6"/><rect x="6" y="12" width="10" height="9" rx="2"/></symbol>
   <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+  <symbol id="i-raise" viewBox="0 0 24 24"><path d="M12 20V5m-7 7 7-7 7 7"/></symbol>
+  <symbol id="i-replace" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></symbol>
+  <symbol id="i-remove" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 14q0 1 1 1h8q1 0 1-1l1-14m-8 5v5m4-5v5"/></symbol>
   <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
   <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 17 4-4 3 3 5-6 5 6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
@@ -53,7 +57,8 @@
 <noscript>请启用 JavaScript 后再打开拉花贴贴。</noscript>
 <main>
   <input type="file" id="template" accept="image/png,.png" hidden>
-  <input type="file" id="art" accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg" hidden>
+  <input type="file" id="art" accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg" multiple hidden>
+  <input type="file" id="replacement" accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg" hidden>
   <div id="start" class="layout" hidden>
     <section class="hero" data-theme="orbit" aria-label="原创图案灵感">
       <div class="picture">
@@ -134,7 +139,7 @@
     <section class="intro">
       <div class="introBody">
         <h2>给萤火虫换件新衣服<span>。</span></h2>
-        <p>先导入萤火虫 App 的车模模板，再选一张喜欢的图片制作拉花。</p>
+        <p>导入萤火虫 App 的车模模板，再用喜欢的图片拼一套拉花。</p>
         <button class="drop" id="open">
           <svg viewBox="0 0 104 82" width="104" height="82" aria-hidden="true">
             <g transform="rotate(-12 45 42)"><rect x="18" y="12" width="58" height="54" rx="10" fill="#C6BAFF"/></g>
@@ -157,23 +162,40 @@
         <div class="tools"><button id="undo" aria-label="撤销" title="撤销" class="square "><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg></button><button id="redo" aria-label="重做" title="重做" class="square "><svg class="icon" aria-hidden="true"><use href="#i-redo"/></svg></button><button id="reset" aria-label="重置构图" title="重置构图" class="square "><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg></button></div>
       </div>
       <div class="frame" id="frame">
-        <canvas id="preview" width="1024" height="1024" tabindex="0" aria-label="拉花预览。拖动图案，滚轮或双指缩放，方向键微调。"></canvas>
+        <div class="surface">
+          <canvas id="preview" width="1024" height="1024" tabindex="0" aria-label="拉花预览。点选图层，拖动图案，滚轮或双指缩放，方向键微调。"></canvas>
+          <div id="selection" hidden></div>
+        </div>
       </div>
       <div class="hint"><svg class="icon" aria-hidden="true"><use href="#i-move"/></svg><span id="hint">拖动图案，滚轮或双指缩放</span></div>
     </section>
     <section class="panel" aria-label="编辑图案">
-      <div class="panelTop"><h2>选择图案</h2><button id="advanced"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>高级工具</button></div>
-      <button id="custom"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg><span>导入自己的图片</span><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg></button>
-      <div class="samples">
+      <div class="panelTop"><h2 id="panelTitle">选择图案</h2><button id="advanced"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>高级工具</button></div>
+      <div class="imports">
+        <button id="custom"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>添加图片<small id="importHint">可多选</small></button>
+        <button id="showSamples" aria-controls="samples" aria-expanded="false" hidden><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>示例底图</button>
+      </div>
+      <div id="samples" class="samples">
         <button data-mode="orbit" aria-pressed="false"><img src="examples/orbit.svg" alt=""><span>星轨漫游</span></button>
         <button data-mode="shore" aria-pressed="false"><img src="examples/shore.svg" alt=""><span>潮汐信号</span></button>
         <button data-mode="grove" aria-pressed="false"><img src="examples/grove.svg" alt=""><span>柑橘列车</span></button>
       </div>
-      <div id="customRow" hidden><button id="mine" aria-pressed="false"><img id="thumb" alt=""><span id="filename"></span></button><button id="replace">换图</button></div>
+      <div id="customRow" hidden>
+        <div id="stack" role="group" aria-label="图层，从上往下排列"></div>
+        <template id="layerRow">
+          <button class="layer"><img alt="" draggable="false"><span></span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></button>
+        </template>
+        <div class="layerActions">
+          <button id="raise" title="上移一层"><svg class="icon" aria-hidden="true"><use href="#i-raise"/></svg>上移</button>
+          <button id="lower" title="下移一层"><svg class="icon" aria-hidden="true"><use href="#i-raise"/></svg>下移</button>
+          <button id="replace" title="只替换选中图层的图片"><svg class="icon" aria-hidden="true"><use href="#i-replace"/></svg>换图</button>
+          <button id="remove" title="删除选中的图层"><svg class="icon" aria-hidden="true"><use href="#i-remove"/></svg>删除</button>
+        </div>
+      </div>
       <section id="tune">
         <h2>调整画面</h2>
         <div class="adjust">
-          <label for="scale">缩放</label><input type="range" id="scale" min="-250" max="400" step="1" value="0"><output for="scale" id="percent">100%</output>
+          <label for="scale">缩放</label><input type="range" id="scale" min="-600" max="400" step="1" value="0"><output for="scale" id="percent">100%</output>
           <label for="angle">旋转</label><input type="range" id="angle" min="-180" max="180" value="0"><output for="angle" id="degrees">0°</output>
         </div>
         <div class="actions">
@@ -184,7 +206,7 @@
       <div class="exports">
         <div class="line"><span id="dimensions">1024 × 1024 px</span><span id="measure" role="status"></span></div>
         <div class="download">
-          <a class="primary" role="button" id="png" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>下载车机 PNG</a>
+          <a class="primary" role="button" id="png" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>下载PNG</a>
           <a class="tonal" role="button" id="svg" aria-disabled="true" title="可编辑工作稿，未经体积压缩">分层 SVG</a>
         </div>
         <p id="status" role="status"></p>
@@ -201,9 +223,9 @@
     <section><svg aria-hidden="true" viewBox="0 0 112 92"><rect width="112" height="92" rx="20" fill="#E7E1FC"/><rect x="35" y="10" width="42" height="72" rx="9" fill="#514892"/><rect x="38" y="14" width="36" height="64" rx="6" fill="white"/><rect x="49" y="17" width="14" height="3" rx="2" fill="#514892"/><circle cx="56" cy="46" r="21" fill="#E8FF5A"/><use href="#i-down" x="44" y="34" width="24" height="24" stroke="#29304A" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
       <div><h3>01　从 App 下载模板</h3><p>打开萤火虫 App，进入「爱车设置 → 车机图片个性化 → 3D 车模自定义拉花」，下载原始 PNG。第一次选好模板，下次在这个浏览器就能直接编辑。</p></div></section>
     <section><svg aria-hidden="true" viewBox="0 0 112 92"><rect width="112" height="92" rx="20" fill="#D4F1EC"/><rect x="22" y="19" width="68" height="54" rx="8" fill="#368887"/><path d="M27 62 46 44 58 56 70 39 85 54V68H27Z" fill="#A3E2D7"/><circle cx="42" cy="35" r="8" fill="#FFF2B2"/><path d="M76 50 99 65 87 67 82 79Z" fill="#303661" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg>
-      <div><h3>02　把图案放进白色区域</h3><p>选择图片或示例，拖动定位，用滚轮或双指缩放。白区之外会自动裁掉。选「完整」可找回整张图，选「铺满」可覆盖方形画布。</p></div></section>
+      <div><h3>02　拼好每一层</h3><p>点「添加图片」可多选，也能分批拖入。点选图层后拖动，用滚轮或双指缩放。上移、下移改变遮挡顺序，换图只替换选中层。白区之外自动裁掉，可用「完整」找回移出的图片。</p></div></section>
     <section><svg aria-hidden="true" viewBox="0 0 112 92"><rect width="112" height="92" rx="20" fill="#FFEDD2"/><rect x="10" y="15" width="92" height="62" rx="9" fill="#29304A"/><rect x="14" y="19" width="84" height="54" rx="6" fill="#FFFCF2"/><circle cx="69" cy="43" r="21" fill="#DAD4FD"/><path d="M38 47Q38 44 48 42L57 34H75L83 43V53H38Z" fill="#7369BD"/><path d="M52 42 58 36H74L79 42Z" fill="#313656"/><g fill="#29304A"><circle cx="48" cy="52" r="5"/><circle cx="74" cy="52" r="5"/></g></svg>
-      <div><h3>03　下载并应用到车机</h3><p>下载车机 PNG，用车机同一账号在上述 App 入口上传原文件。通过审核后，到车机「灵感空间 → 3D 车模 → 拉花设置 → DIY」下载并应用。</p></div></section>
+      <div><h3>03　下载并应用到车机</h3><p>点击「下载PNG」合成一张拉花，用车机同一账号在上述 App 入口上传原文件。通过审核后，到车机「灵感空间 → 3D 车模 → 拉花设置 → DIY」下载并应用。</p></div></section>
   </div>
   <button class="primary exit">知道了</button>
 </dialog>
