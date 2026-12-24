@@ -5,6 +5,7 @@
 *.webp
 *.zip
 *.svg
+!examples/orbit.svg
 !examples/shore.svg
 !examples/grove.svg
 /local/

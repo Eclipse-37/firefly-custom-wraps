@@ -4,76 +4,219 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob: 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>萤火虫拉花纸 · Firefly Custom Wraps</title>
+  <title>Firefly 萤火虫 · 拉花贴贴</title>
+  <meta name="description" content="选一张图，给萤火虫做一套车机拉花。浏览器本地编辑，导出 1024 × 1024 PNG 和分层 SVG。">
   <link rel="stylesheet" href="style.css">
   <script defer src="core.js"></script>
   <script defer src="designs.js"></script>
+  <script defer src="export.js"></script>
   <script defer src="studio.js"></script>
 </head>
 <body>
-  <main>
-    <header>
-      <div class="brand">
-        <svg aria-hidden="true" viewBox="0 0 48 48" width="44" height="44" fill="none">
-          <rect width="48" height="48" rx="15" fill="#292F55"/>
-          <path d="M7 27Q24 11 41 27M7 34Q24 18 41 34" stroke="#A3DDDC" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="30" cy="13" r="6" fill="#F6CB76"/>
-        </svg>
-        <div><h1>萤火虫拉花纸</h1><span>FIREFLY CUSTOM WRAPS</span></div>
+<svg aria-hidden="true" width="0" height="0" class="symbols" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.68 2.68 0 1 1 4.1 2.2c-1 .6-1.5 1-1.5 2.3M12 16.6v.1"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 1.2a11 11 0 0 0-3.5 21.4c.56.1.77-.23.77-.55V20c-3.1.7-3.74-1.33-3.74-1.33-.5-1.28-1.23-1.62-1.23-1.62-1-.7.08-.69.08-.69 1.11.08 1.72 1.14 1.72 1.14.98 1.7 2.59 1.21 3.21.93.1-.72.38-1.21.71-1.49-2.46-.28-5.05-1.23-5.05-5.45 0-1.21.43-2.2 1.14-2.97-.12-.28-.5-1.4.12-2.92 0 0 .94-.3 3.04 1.14a10.5 10.5 0 0 1 5.54 0c2.1-1.44 3.04-1.14 3.04-1.14.62 1.52.24 2.64.12 2.92.71.77 1.14 1.76 1.14 2.97 0 4.23-2.59 5.17-5.06 5.44.4.35.76 1.02.76 2.06v3.07c0 .32.2.65.77.55A11 11 0 0 0 12 1.2Z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3M12 3v12m-5-7 5-5 5 5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M12 3v12m-5-5 5 5 5-5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M4 9h10a5.5 5.5 0 1 1 0 11h-3"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 4 5 5-5 5m4-5H10a5.5 5.5 0 1 0 0 11h3"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 5v6h6m-6 0a9 9 0 1 1 1.5 6"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m6 12 3-2v4zm12 0-3-2v4z"/></symbol>
+  <symbol id="i-fill" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-6 6M10 20H4v-6m0 6 6-6M4 9V4h5m6 16h5v-5"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v2m0 3v2m0 4v2m0 3v2M8 5v14H2zm8 0v14h6z"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6"/><rect x="6" y="12" width="10" height="9" rx="2"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 17 4-4 3 3 5-6 5 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7q0-2 2-2h5l2 2h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2z"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/></symbol>
+  </defs>
+</svg>
+<header>
+  <h1><svg aria-hidden="true" width="44" height="44" viewBox="0 0 48 48">
+    <rect width="48" height="48" rx="15" fill="#53469C"/><path d="M9 24.5a15 15 0 0 1 30 0c0 7-8 15-16 15A14.6 14.6 0 0 1 9 24.5Z" fill="#FAFAFF"/>
+    <path d="M24 39.5q2-14 15-15-2 12-15 15" fill="#BCB1FF"/>
+    <path d="M21 12c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9Z" fill="#53469C"/><circle cx="36" cy="11" r="6" fill="#E8FF5A"/>
+  </svg><span>Firefly 萤火虫</span><b>拉花贴贴</b></h1>
+  <nav>
+    <button id="help" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg>如何使用</button>
+    <a class="git" href="https://github.com/Eclipse-37/firefly-custom-wraps" aria-label="打开 GitHub 仓库" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
+  </nav>
+</header>
+<noscript>请启用 JavaScript 后再打开拉花贴贴。</noscript>
+<main>
+  <input type="file" id="template" accept="image/png,.png" hidden>
+  <input type="file" id="art" accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg" hidden>
+  <div id="start" class="layout" hidden>
+    <section class="hero" data-theme="orbit" aria-label="原创图案灵感">
+      <div class="picture">
+        <svg viewBox="0 0 760 610" role="img" aria-label="身披星轨拉花的萤火虫驶过彩色山丘" id="illustration">
+        <defs>
+          <path id="star" d="M0-32C5-32 1-6 27-4Q36 0 27 4C1 6 5 32 0 32S-1 6-27 4Q-36 0-27-4C-1-6-5-32 0-32Z"/>
+          <g id="tire">
+            <circle r="37.4" fill="#181D3B"/><circle r="29.5" fill="#ABAED0"/><circle r="27.8" fill="#D9D9E9"/>
+            <path id="spoke" d="M-6-22Q-5-28-13-24A27 27 0 0 0-27 1Q-27 7-21 5L-12 2Q-5 1-7 9L-18 17Q-21 20-15 23Q0 32 15 23Q21 20 17 16L8 9Q4 1 12 2L22 6Q28 8 27 0A27 27 0 0 0 13-24Q6-28 6-22L5-13Q0-5-5-13Z" fill="#252949"/>
+            <circle r="4.2" fill="#F8F8FF"/><circle r="2.2" fill="#787FA8"/>
+          </g>
+          <path id="silhouette" d="M8 146Q10 134 14 113C18 95 21 90 38 86Q54 82 99 79L172 36C204 18 270 24 297 26L366 36Q375 37 378 46L388 63Q395 74 404 77L409 110Q415 121 413 147Q412 164 393 169L379 171H44Q5 172 8 146Z"/>
+          <clipPath id="doors"><use href="#silhouette"/></clipPath>
+        </defs>
+        <path fill="var(--sky)" d="M0 0h760v610H0z"/>
+        <circle cx="502" cy="234" r="199" fill="var(--sun)"/>
+        <g fill="#FFF" opacity=".86">
+          <rect x="68" y="156" width="146" height="17" rx="8.5"/><rect x="186" y="134" width="74" height="13" rx="6.5"/>
+          <rect x="602" y="182" width="110" height="17" rx="8.5"/><rect x="567" y="208" width="64" height="12" rx="6"/>
+        </g>
+        <g fill="#FFF"><use href="#star" transform="translate(264 83) scale(.68)"/><use href="#star" transform="translate(705 253) scale(.4)"/><circle cx="117" cy="78" r="7"/><circle cx="304" cy="146" r="5"/></g>
+        <path d="M0 285Q152 203 292 298T760 234V610H0Z" fill="var(--hill)"/>
+        <path d="M0 371Q123 238 315 320T760 305V610H0Z" fill="var(--ridge)"/>
+        <path fill="var(--road)" d="M0 401Q253 348 760 384V610H0Z"/>
+        <path d="M0 510Q309 401 760 446V610H0Z" fill="var(--ground)"/>
+        <path d="M0 490Q321 388 790 438Q340 387 0 465Z" fill="var(--stripe)"/>
+        <g transform="translate(66 127) scale(1.49)">
+          <ellipse cx="214" cy="191" rx="188" ry="6.7" fill="#232349" opacity=".37"/>
+          <use href="#silhouette" fill="var(--car)"/>
+          <g clip-path="url(#doors)">
+            <g id="orbitBody">
+              <circle cx="76" cy="83" r="64" fill="#9E92E7"/>
+              <path d="M-10 172C104 192 119 66 237 117C307 146 346 107 428 65" fill="none" stroke="#6A5ABC" stroke-width="22"/>
+              <path d="M-10 163C104 183 119 57 237 108C307 137 346 98 428 56" fill="none" stroke="white" stroke-width="9"/>
+              <path d="M-10 154C104 174 119 48 237 99C307 128 346 89 428 47" fill="none" stroke="#EBFA77" stroke-width="7"/>
+              <use href="#star" transform="translate(187 111) scale(1.07)" fill="#FFFEF3"/>
+              <use href="#star" transform="translate(286 129) scale(.52)" fill="#FFFEF3"/>
+              <circle cx="223" cy="136" r="7" fill="#FFDB77"/><circle cx="132" cy="91" r="4.4" fill="#FFF"/>
+            </g>
+            <g id="shoreBody">
+              <circle cx="156" cy="140" r="81" fill="#437795"/>
+              <path d="M-5 174Q101 46 219 115T432 41" fill="none" stroke="#87E3D0" stroke-width="32"/>
+              <path d="M-5 165Q101 37 219 106T432 32" fill="none" stroke="#D3F6E9" stroke-width="9"/>
+              <circle cx="279" cy="106" r="21" fill="#FFCB77"/><use href="#star" fill="#FFF6D2" transform="translate(165 103) scale(.77)"/>
+            </g>
+            <g id="groveBody">
+              <path d="M3 109H131C171 109 159 142 202 142H406" fill="none" stroke="#E77C55" stroke-width="17"/>
+              <path d="M34 159H231C282 159 253 101 308 101H420" fill="none" stroke="#635484" stroke-width="24"/>
+              <circle cx="205" cy="118" r="29" fill="#F9B855"/><path d="M213 92Q218 65 246 81Q232 98 213 92Z" fill="#2F766C"/>
+              <g fill="white"><circle cx="138" cy="110" r="6"/><circle cx="121" cy="109" r="4"/><circle cx="109" cy="109" r="3"/></g>
+            </g>
+            <path d="M10 150L40 163H112Q130 154 170 151L250 149C283 147 282 157 306 160L390 156L414 139V188H3Z" fill="#222641"/>
+            <path d="M125 71Q106 91 116 162M231 66Q223 77 224 100L225 151M331 69Q342 78 337 92L332 115" stroke="#262653" opacity=".48" stroke-width=".9" fill="none"/>
+            <g stroke="#292A55" opacity=".64" stroke-width="1.1" fill="none"><rect x="194" y="84" width="19" height="5" rx="2.5"/><rect x="294" y="82" width="19" height="5" rx="2.5"/><rect x="94" y="89" width="12" height="5" rx="2.5"/></g>
+            <path d="M8 123 16 94 23 96 16 116ZM397 84Q404 82 406 87L410 111Q407 113 404 108Z" fill="#202440"/>
+            <path stroke="#FFF7CB" d="M15 115l1-4m1-3 1-5m2-2 .7-4"/><path stroke="#FC7567" stroke-width="1.3" d="m400 86 1 6m3-3 1 6m-1 3 2 7"/>
+          </g>
+          <path d="M95 79L172 33C207 15 277 23 296 25Q316 44 330 65Q335 73 328 73Z" fill="#181E3A"/>
+          <path d="M111 76L175 40Q195 30 231 31L223 72ZM235 72L243 31L286 36L285 70ZM290 70V36L300 39Q314 55 321 69Z" fill="#373E65"/>
+          <path d="M110 76L172 37Q191 26 221 30L171 75Z" fill="#4F557F" opacity=".65"/>
+          <path d="M333 31L367 36Q376 37 378 47L390 66 405 77Q382 76 333 31Z" fill="#232743"/>
+          <path d="M126 76Q136 60 151 66Q158 68 154 77L142 79Q133 92 133 78Z" fill="#1B2142"/>
+          <path d="M137 74h17" stroke="#E8FF5A" stroke-linecap="round" stroke-width="1.8"/>
+          <g fill="#262746"><circle cx="66.5" cy="157" r="40"/><circle cx="345.8" cy="157" r="40"/></g>
+          <use href="#tire" x="66.5" y="157"/><use href="#tire" x="345.8" y="157"/>
+        </g>
+        <use href="#star" transform="translate(81 228) scale(.95)" fill="#FAFFAF"/>
+        <use href="#star" transform="translate(117 207) scale(.4)" fill="white"/>
+        <circle cx="613" cy="104" r="13" fill="#E9FF60"/>
+        <use href="#star" transform="translate(648 470) scale(.76)" fill="white"/>
+        <use href="#star" transform="translate(620 492) scale(.35)" fill="#FAFFAF"/>
+      </svg>
       </div>
-      <a class="help" href="#guide">如何使用</a>
-    </header>
-    <noscript>请在浏览器中启用 JavaScript 并打开完整项目中的 index.html。</noscript>
-    <div class="workspace">
-      <section class="board">
-        <div class="bar"><h2 id="name">潮汐信号</h2><span id="state">原图预览</span></div>
-        <div id="canvas-box"><canvas id="preview" width="1024" height="1024" aria-label="平面拉花预览"></canvas></div>
-        <div class="meta"><strong>1024 × 1024 px</strong><span id="measure">导入模板后显示文件大小</span></div>
-      </section>
-      <aside>
-        <section id="source">
-          <h2><b>01</b>选择原模板</h2>
-          <p>从萤火虫 App 下载原始 PNG。所有处理均在本机完成。</p>
-          <button id="open" type="button">选择模板 PNG</button>
-          <input hidden type="file" id="template" accept=".png,image/png">
-          <p id="detail">也可以把原文件拖到这里。</p>
-        </section>
-        <section>
-          <h2><b>02</b>选择图案</h2>
-          <div id="samples">
-            <button data-mode="shore" type="button" aria-pressed="true"><img alt="">潮汐信号</button>
-            <button data-mode="grove" type="button" aria-pressed="false"><img alt="">柑橘列车</button>
-          </div>
-          <div class="choices">
-            <button data-mode="blank" type="button" aria-pressed="false">空白图纸</button>
-            <button data-mode="zones" type="button" aria-pressed="false">分区定位</button>
-            <button data-mode="grid" type="button" aria-pressed="false">接缝标尺</button>
-          </div>
-          <button id="custom" type="button" aria-pressed="false">导入自己的图案</button>
-          <input hidden type="file" id="art" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml">
-          <p id="hint">示例可导出为可编辑的矢量工作稿。</p>
-        </section>
-        <section>
-          <h2><b>03</b>导出作品</h2>
-          <label><input id="clear" type="checkbox">透明背景 <small>试验选项</small></label>
-          <p>默认保留模板灰底。两份 App 说明的大小上限不同，建议 PNG 小于 1 MB。</p>
-          <div class="actions">
-            <a role="button" id="png" aria-disabled="true">保存 PNG</a>
-            <a role="button" id="svg" aria-disabled="true">分层 SVG</a>
-          </div>
-          <p id="status" role="status" aria-live="polite">请先选择原模板。</p>
-        </section>
-      </aside>
-    </div>
-    <section id="guide">
-      <h2>从模板到车机</h2>
-      <div class="steps">
-        <div><h3>在手机上取图</h3><p>进入萤火虫 App 的「爱车设置 → 车机图片个性化 → 3D 车模自定义拉花」，下载模板，原样传到本机。</p></div>
-        <div><h3>按白区设计</h3><p>先试示例，或导出空白分层 SVG。在第二层作画，交付时隐藏第三层参考线。自己的图案用 1024 × 1024 的 PNG、JPG、JPEG 或 SVG。</p></div>
-        <div><h3>在车上检查</h3><p>用相同账号在 App 上传 PNG，审核通过后在车机「灵感空间 → 3D 车模 → 拉花设置 → DIY」选择、下载并应用。先试定位图，再检查标尺。</p></div>
+      <div class="carousel">
+        <button id="back" aria-label="上一个图案" title="上一个图案" class="square "><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button><div aria-live="polite"><strong id="demoName">星轨漫游</strong><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div></div><button id="forward" aria-label="下一个图案" title="下一个图案" class="square "><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
       </div>
     </section>
-    <footer>社区工具 · 与厂商无隶属关系。依据萤火虫 App《3D车模自定义拉花FAQ》《拉花创作指南》整理。仅供数字车模显示，未做实体车机验证。<a href="README.md">说明与出处 ↗</a></footer>
-  </main>
-</body>
-</html>
+    <section class="intro">
+      <div class="introBody">
+        <h2>给萤火虫换件新衣服<span>。</span></h2>
+        <p>先导入萤火虫 App 的车模模板，再选一张喜欢的图片制作拉花。</p>
+        <button class="drop" id="open">
+          <svg viewBox="0 0 104 82" width="104" height="82" aria-hidden="true">
+            <g transform="rotate(-12 45 42)"><rect x="18" y="12" width="58" height="54" rx="10" fill="#C6BAFF"/></g>
+            <g transform="rotate(7 56 44)"><rect x="29" y="16" width="58" height="54" rx="11" fill="#7566C8"/>
+            <circle cx="45" cy="31" r="6" fill="#EBFE77"/><path d="M35 54q9-15 15-9l4 4 10-12q5-6 9 0l9 16v7q0 4-5 4H40q-5 0-5-5Z" fill="#E9E4FF"/></g>
+            <circle cx="80" cy="62" r="16" fill="#E8FF5A"/><path d="M80 69V55m-6 6 6-6 6 6" fill="none" stroke="#29304A" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="primary"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>导入车模模板</span>
+          <small>或将 1024 × 1024 的原始 PNG 拖到这里</small>
+        </button>
+        <button class="link" id="where">在哪里下载模板？<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+      </div>
+      <small class="privacy"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>仅在本机处理，此浏览器会记住模板</small>
+    </section>
+  </div>
+  <div class="layout" id="editor" hidden>
+    <section class="board" aria-label="拉花画布">
+      <div class="toolbar">
+        <button id="manage" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg><span id="local">本机模板</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+        <div class="tools"><button id="undo" aria-label="撤销" title="撤销" class="square "><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg></button><button id="redo" aria-label="重做" title="重做" class="square "><svg class="icon" aria-hidden="true"><use href="#i-redo"/></svg></button><button id="reset" aria-label="重置构图" title="重置构图" class="square "><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg></button></div>
+      </div>
+      <div class="frame" id="frame">
+        <canvas id="preview" width="1024" height="1024" tabindex="0" aria-label="拉花预览。拖动图案，滚轮或双指缩放，方向键微调。"></canvas>
+      </div>
+      <div class="hint"><svg class="icon" aria-hidden="true"><use href="#i-move"/></svg><span id="hint">拖动图案，滚轮或双指缩放</span></div>
+    </section>
+    <section class="panel" aria-label="编辑图案">
+      <div class="panelTop"><h2>选择图案</h2><button id="advanced"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>高级工具</button></div>
+      <button id="custom"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg><span>导入自己的图片</span><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg></button>
+      <div class="samples">
+        <button data-mode="orbit" aria-pressed="false"><img src="examples/orbit.svg" alt=""><span>星轨漫游</span></button>
+        <button data-mode="shore" aria-pressed="false"><img src="examples/shore.svg" alt=""><span>潮汐信号</span></button>
+        <button data-mode="grove" aria-pressed="false"><img src="examples/grove.svg" alt=""><span>柑橘列车</span></button>
+      </div>
+      <div id="customRow" hidden><button id="mine" aria-pressed="false"><img id="thumb" alt=""><span id="filename"></span></button><button id="replace">换图</button></div>
+      <section id="tune">
+        <h2>调整画面</h2>
+        <div class="adjust">
+          <label for="scale">缩放</label><input type="range" id="scale" min="-250" max="400" step="1" value="0"><output for="scale" id="percent">100%</output>
+          <label for="angle">旋转</label><input type="range" id="angle" min="-180" max="180" value="0"><output for="angle" id="degrees">0°</output>
+        </div>
+        <div class="actions">
+          <button id="fit"><svg class="icon" aria-hidden="true"><use href="#i-fit"/></svg>完整</button><button id="fill"><svg class="icon" aria-hidden="true"><use href="#i-fill"/></svg>铺满</button><button id="rotate"><svg class="icon" aria-hidden="true"><use href="#i-rotate"/></svg>转 90°</button><button id="flip" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg>镜像</button>
+        </div>
+      </section>
+      <div class="calibration" id="calibration" hidden><strong id="chartName"></strong><p id="chartHelp"></p><button class="link" id="exitChart">返回我的图案 <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></div>
+      <div class="exports">
+        <div class="line"><span id="dimensions">1024 × 1024 px</span><span id="measure" role="status"></span></div>
+        <div class="download">
+          <a class="primary" role="button" id="png" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>下载车机 PNG</a>
+          <a class="tonal" role="button" id="svg" aria-disabled="true" title="可编辑工作稿，未经体积压缩">分层 SVG</a>
+        </div>
+        <p id="status" role="status"></p>
+      </div>
+    </section>
+  </div>
+  <p id="restore">正在检查本机模板…</p>
+</main>
+<footer>车友自制 · 仅用于数字车模 <span>模板来自萤火虫 App，本站与厂商无隶属关系</span></footer>
+<div id="notice" hidden role="alert"></div>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="dialogHead"><h2 id="guideTitle">如何使用</h2><button id="dismiss" aria-label="关闭教程" title="关闭教程" class="square exit"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="steps">
+    <section><svg aria-hidden="true" viewBox="0 0 112 92"><rect width="112" height="92" rx="20" fill="#E7E1FC"/><rect x="35" y="10" width="42" height="72" rx="9" fill="#514892"/><rect x="38" y="14" width="36" height="64" rx="6" fill="white"/><rect x="49" y="17" width="14" height="3" rx="2" fill="#514892"/><circle cx="56" cy="46" r="21" fill="#E8FF5A"/><use href="#i-down" x="44" y="34" width="24" height="24" stroke="#29304A" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+      <div><h3>01　从 App 下载模板</h3><p>打开萤火虫 App，进入「爱车设置 → 车机图片个性化 → 3D 车模自定义拉花」，下载原始 PNG。第一次选好模板，下次在这个浏览器就能直接编辑。</p></div></section>
+    <section><svg aria-hidden="true" viewBox="0 0 112 92"><rect width="112" height="92" rx="20" fill="#D4F1EC"/><rect x="22" y="19" width="68" height="54" rx="8" fill="#368887"/><path d="M27 62 46 44 58 56 70 39 85 54V68H27Z" fill="#A3E2D7"/><circle cx="42" cy="35" r="8" fill="#FFF2B2"/><path d="M76 50 99 65 87 67 82 79Z" fill="#303661" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg>
+      <div><h3>02　把图案放进白色区域</h3><p>选择图片或示例，拖动定位，用滚轮或双指缩放。白区之外会自动裁掉。选「完整」可找回整张图，选「铺满」可覆盖方形画布。</p></div></section>
+    <section><svg aria-hidden="true" viewBox="0 0 112 92"><rect width="112" height="92" rx="20" fill="#FFEDD2"/><rect x="10" y="15" width="92" height="62" rx="9" fill="#29304A"/><rect x="14" y="19" width="84" height="54" rx="6" fill="#FFFCF2"/><circle cx="69" cy="43" r="21" fill="#DAD4FD"/><path d="M38 47Q38 44 48 42L57 34H75L83 43V53H38Z" fill="#7369BD"/><path d="M52 42 58 36H74L79 42Z" fill="#313656"/><g fill="#29304A"><circle cx="48" cy="52" r="5"/><circle cx="74" cy="52" r="5"/></g></svg>
+      <div><h3>03　下载并应用到车机</h3><p>下载车机 PNG，用车机同一账号在上述 App 入口上传原文件。通过审核后，到车机「灵感空间 → 3D 车模 → 拉花设置 → DIY」下载并应用。</p></div></section>
+  </div>
+  <button class="primary exit">知道了</button>
+</dialog>
+<dialog id="options" aria-labelledby="optsTitle">
+  <div class="dialogHead"><h2 id="optsTitle">高级工具</h2><button id="dismissOptions" aria-label="关闭高级工具" title="关闭高级工具" class="square exit"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <label class="toggle">透明背景（试验）<input type="checkbox" id="clear"></label>
+  <p>默认保留模板灰底。透明效果尚待车机验证。</p>
+  <h3>车身校准</h3><p>临时切换到测试图，下载后可以返回当前构图。</p>
+  <div class="pair"><button data-mode="zones">分区定位</button><button data-mode="grid">接缝标尺</button></div>
+</dialog>
+<dialog id="storage" aria-labelledby="cacheTitle">
+  <div class="dialogHead"><h2 id="cacheTitle">车模模板</h2><button id="dismissStorage" aria-label="关闭模板设置" title="关闭模板设置" class="square exit"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <p id="detail"></p><p>只在此浏览器记住模板。清除站点数据或更换设备后需要重新导入。关闭页面前请下载作品，图案不会自动保存。</p>
+  <div class="pair"><button id="forget">忘记模板</button><button id="change">更换模板</button></div>
+</dialog>
+</body></html>

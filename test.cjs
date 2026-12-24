@@ -57,3 +57,49 @@ for(const name of Object.keys(designs.headings)) {
 block(0,0,1,1,white);
 test.throws(()=>W.decode(sheet));
 console.log('Passed · synthetic masks, holes, orientation sheets, PNG compositing and SVG sources');
+
+// Drive the over-budget paths without needing a graphical browser. Both
+// encoders must preserve a 1024 px sheet and a clear, unpainted margin.
+async function compressionTest() {
+  const P=require('./export.js'),{inflateSync}=require('node:zlib');
+  const canvas={width:N,height:N,toBlob:callback=>callback({size:P.target+1})};
+  const unpack=async result=>{
+    test(result.blob.size<=P.target);
+    const data=Buffer.from(await result.blob.arrayBuffer());
+    test.equal(data.toString('hex',0,8),'89504e470d0a1a0a');
+    const chunks={};
+    for(let i=8;i<data.length;){
+      const size=data.readUInt32BE(i);
+      chunks[data.toString('ascii',i+4,i+8)]=data.subarray(i+8,i+8+size);
+      i+=size+12;
+    }
+    test.equal(chunks.IHDR.readUInt32BE(0),N);
+    test.equal(chunks.IHDR.readUInt32BE(4),N);
+    chunks.rows=inflateSync(chunks.IDAT);
+    return chunks;
+  };
+  const lossless=await P.optimize(canvas,painted,()=>true);
+  test(!lossless.reduced);
+  const plain=await unpack(lossless);
+  test.equal(plain.IHDR[9],6);
+  test.equal(plain.rows.length,(N*4+1)*N);
+  const noise=new Uint8ClampedArray(N*N*4);
+  let seed=132;
+  for(let i=0;i<noise.length;i+=4){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    noise.set([seed&255,(seed>>>8)&255,(seed>>>16)&255,255],i);
+  }
+  noise.set([0,0,0,0],0);
+  noise.set(bg,4);
+  const smaller=await P.optimize(canvas,noise,()=>true);
+  test(smaller.reduced);
+  const indexed=await unpack(smaller);
+  test.equal(indexed.IHDR[9],3);
+  test.equal(indexed.rows.length,(N+1)*N);
+  test.equal(indexed.tRNS[indexed.rows[1]],0);
+  const start=indexed.rows[2]*3;
+  test.deepEqual([...indexed.PLTE.subarray(start,start+3)],bg.slice(0,3));
+  test.equal(await P.optimize(canvas,noise,()=>false),undefined);
+  console.log('Passed · lossless and indexed PNG, transparency, exact matte, byte limit and stale render');
+}
+compressionTest().catch(err=>{console.error(err);process.exitCode=1;});

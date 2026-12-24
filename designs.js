@@ -3,6 +3,17 @@
 // Artwork lives in square canvas coordinates. No vehicle layout is included.
 const Designs = (() => {
   const samples = {
+    orbit: {
+      title:'星轨漫游',
+      art:`<rect width="1024" height="1024" fill="#B6ABF7"/>
+<g fill="#9185DF"><circle cx="94" cy="245" r="194"/><circle cx="977" cy="638" r="258"/></g>
+<path d="M-60 426C226 467 349 237 565 221S868 319 1090 64M-60 898C232 941 372 600 672 708S1024 552 1110 528" fill="none" stroke="#6A5ABC" stroke-width="89"/>
+<path d="M-60 397C226 438 349 208 565 192S868 290 1090 35M-60 869C232 912 372 571 672 679S1024 523 1110 499" fill="none" stroke="#F5F3FF" stroke-width="34"/>
+<path d="M-60 365C226 406 349 176 565 160S868 258 1090 3M-60 837C232 880 372 539 672 647S1024 491 1110 467" fill="none" stroke="#EAFE73" stroke-width="24"/>
+<path fill="#FFFDF4" id="spark" d="M0 -100C12 -100 10 -20 90 -10Q110 0 90 10C10 20 12 100 0 100S-10 20-90 10Q-110 0-90-10C-10-20-12-100 0-100Z" transform="translate(509 495)"/>
+<g fill="#FFFDF4"><path d="M355 206Q361 267 413 271Q361 277 355 334Q350 277 296 271Q350 267 355 206M715 630Q720 693 776 698Q720 704 715 765Q710 704 654 698Q710 693 715 630"/><circle cx="682" cy="399" r="20"/><circle cx="171" cy="737" r="30"/></g>
+<g fill="#FFE28A"><circle cx="267" cy="580" r="56"/><circle cx="647" cy="288" r="33"/><circle cx="889" cy="431" r="44"/></g>`
+    },
     shore: {
       title:'潮汐信号',
       art:`<rect width="1024" height="1024" fill="#203952"/>
