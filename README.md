@@ -1,6 +1,8 @@
 # Firefly Custom Wraps · 萤火虫拉花纸
 
-在电脑上打开一张从萤火虫 App 下载的空白模板，给车机里的 3D 车模做一套自己的拉花。这个社区工具离线运行，支持 **1024 × 1024 PNG 和分层 SVG**。图片在当前浏览器里处理，无需账号、服务器或安装依赖。
+**[打开网页版](https://eclipse-37.github.io/firefly-custom-wraps/)**　·　[下载离线版](https://github.com/Eclipse-37/firefly-custom-wraps/archive/refs/heads/main.zip)　·　[车机校准记录](docs/calibration.md)
+
+用萤火虫 App 下载的空白模板，给车机里的 3D 车模做一套自己的拉花。网页版和离线版都支持 **1024 × 1024 PNG 和分层 SVG**。网页由 GitHub Pages 提供，模板和图案在浏览器本地处理。工具不会上传图片，成图由你在萤火虫 App 内提交。
 
 | [潮汐信号](examples/shore.svg) | [柑橘列车](examples/grove.svg) |
 | :---: | :---: |
@@ -11,7 +13,7 @@
 ## 第一次使用
 
 1. **下载模板。** 用车机当前登录的主用车人或共同用车人账号，在 firefly 萤火虫 App 依次进入「爱车设置 → 车机图片个性化 → 3D 车模自定义拉花」。下载空白拉花模板，按原文件传到电脑。聊天软件的压缩图和页面截图可能改变边缘或底色。
-2. **打开工具。** 在 GitHub 点 **Code → Download ZIP**，完整解压，双击 [index.html](index.html)，建议使用桌面版 Chrome 或 Edge。请保留旁边的 JS 和 CSS 文件。直接在 GitHub 预览 HTML 只能看到源码。
+2. **打开工具。** 在手机或电脑上[打开网页版](https://eclipse-37.github.io/firefly-custom-wraps/)。如需离线使用，请完整解压下载的 ZIP，在 Chrome 或 Edge 中打开 [index.html](index.html)，保留旁边的 JS 和 CSS 文件。
 3. **试一个设计。** 点「选择模板 PNG」，载入原文件。挑选上面的示例，或从「导入自己的图案」选择同尺寸的正方形 PNG、JPG、JPEG 或 SVG。画面保留整张图纸的坐标，超出白区的部分不显示。
 4. **保存并上传。** 建议首次保留灰底，点「保存 PNG」。把 PNG 原文件传回手机，在上述 App 入口上传。图片需通过审核。某个账号上传的图片不会自动显示给同一车辆的其他账号。
 5. **在车上应用。** 在支持此功能的车机，进入「灵感空间 → 3D 车模 → 拉花设置 → DIY」。在云端空间选择已通过审核的图片，下载、确认并应用。可在 3D 车模和车模氛围环观察效果。
