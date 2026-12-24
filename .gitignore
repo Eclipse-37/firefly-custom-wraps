@@ -1,0 +1,14 @@
+# Keep local App templates, test captures and exported work out of the repo.
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.zip
+*.svg
+!examples/shore.svg
+!examples/grove.svg
+/local/
+/artifacts/
+node_modules/
+.DS_Store
+Thumbs.db

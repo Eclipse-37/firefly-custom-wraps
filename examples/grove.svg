@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1024" height="1024" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#FFE5C2"/>
+<g fill="none" stroke="#E77C55" stroke-width="92">
+  <path d="M-10 258H358C550 258 485 424 688 424H1034"/>
+  <path d="M-10 766H358C550 766 485 600 688 600H1034"/>
+</g>
+<path fill="#635484" d="M0 0H1024V212H845C695 212 695 86 560 86H0Z"/>
+<path fill="#635484" d="M0 1024H1024V812H845C695 812 695 938 560 938H0Z"/>
+<g fill="#F9B855"><circle cx="221" cy="512" r="120"/><circle cx="579" cy="249" r="75"/><circle cx="579" cy="775" r="75"/></g>
+<g fill="#2F766C">
+  <path d="M153 391Q189 297 303 348Q254 453 153 391Z"/>
+  <path d="M580 320Q638 348 686 279Q604 251 580 320ZM580 704Q638 676 686 745Q604 773 580 704Z"/>
+</g>
+<g fill="#FFF8EA">
+  <circle cx="333" cy="258" r="31"/><circle cx="265" cy="258" r="18"/><circle cx="217" cy="258" r="11"/>
+  <circle cx="333" cy="766" r="31"/><circle cx="265" cy="766" r="18"/><circle cx="217" cy="766" r="11"/>
+</g>
+<g fill="#635484"><circle cx="878" cy="512" r="52"/><circle cx="512" cy="512" r="64"/></g>
+<path fill="#FFF8EA" d="M512 468C517 498 525 506 556 512C525 518 517 526 512 556C507 526 499 518 468 512C499 506 507 498 512 468Z"/></svg>
