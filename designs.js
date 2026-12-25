@@ -72,7 +72,7 @@ const Designs = (() => {
       parts.map(({x,y,id,radius})=>{
         const scale=Math.min(24,radius*0.96)/24;
         return `<g transform="translate(${x} ${y}) scale(${scale})">
-<circle r="24" fill="#162542"/><text fill="#fff" font-size="27" y="9">${id2(id)}</text></g>`;
+<circle r="24" fill="#162542"/><text fill="#fff" font-size="${id2(id).length>2?21:27}" y="${id2(id).length>2?7:9}">${id2(id)}</text></g>`;
       }).join('\n')+'</g>';
   }
 
@@ -129,14 +129,18 @@ const Designs = (() => {
   function layered(sheet, mode, art, clear=false) {
     const mask=sheet.parts.map(p=>p.d).join('');
     const layer=(name,body,attrs='')=>`<g inkscape:groupmode="layer" inkscape:label="${name}" ${attrs}>\n${body}\n</g>\n`;
-    const outlines=sheet.parts.map(({id,d})=>`<path id="zone-${id2(id)}" d="${d}"/>`).join('\n');
+    const guides=sheet.drawing||sheet.parts;
+    const path=({id,d,name},prefix)=>`<path id="${prefix}-${id2(id)}" inkscape:label="${id2(id)}${name?' · '+name:''}" d="${d}"/>`;
+    const outlines=guides.map(p=>path(p,'zone')).join('\n');
+    const colors=guides===sheet.parts?'':layer('02b · 独立分色',
+      guides.map(p=>path(p,'paint')).join('\n'),'id="panel-colors" fill="none"');
     const paper=clear?'':full('#ECEDF1')+`<path fill="white" fill-rule="evenodd" d="${mask}"/>`;
     return svg(`
 <title>${headings[mode]} · 1024 × 1024</title>
 <defs><clipPath id="paint"><path d="${mask}" clip-rule="evenodd"/></clipPath></defs>
 ${layer('01 · 底色',paper)}
-${layer('02 · '+headings[mode],art,'id="artwork" clip-path="url(#paint)"')}
-${layer('03 · 分区参考 · 导出前隐藏',`<g fill="none" stroke="#FF4A68" stroke-width="1">${outlines}</g>`+labels(sheet.parts),'id="guide" style="display:none"')}`);
+${layer('02 · '+headings[mode],art,'id="artwork" clip-path="url(#paint)"')}${colors}
+${layer('03 · 分区参考 · 导出前隐藏',`<g fill="none" stroke="#FF4A68" stroke-width="1">${outlines}</g>`+labels(guides),'id="guide" style="display:none"')}`);
   }
   return {svg, samples, headings, makeArt, stackArtwork, layered};
 })();

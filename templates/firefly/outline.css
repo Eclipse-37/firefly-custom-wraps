@@ -1,0 +1,43 @@
+.brand{font-size:20px;gap:10px;font-weight:800}
+.brand b{color:var(--violet);border-left:1px solid #d2cede;padding-left:14px;margin-left:4px;font-size:18px}
+.back,footer a{color:var(--violet);min-height:36px}
+.sheet{display:grid;grid-template-columns:1fr 1.12fr;grid-template-rows:auto auto;column-gap:5%;row-gap:32px;padding:clamp(26px,4vw,60px);background:white;border-radius:35px}
+.sheetInfo{align-self:end}
+.spec{font-size:14px;font-weight:700;color:var(--violet);letter-spacing:.02em}
+h1{font-size:clamp(31px,3.4vw,48px);line-height:1.25;margin:14px 0}
+.files{display:flex;gap:9px;flex-wrap:wrap;margin-top:24px}
+.files a{font-size:14px}
+.files .primary{flex-grow:1}
+.instructions{border-top:1px solid var(--line);padding-top:26px}
+.instructions h2{font-size:19px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;line-height:1.7;margin:18px 0 20px}
+dt{font-weight:700;align-self:start;border-radius:24px;background:var(--lavender);color:var(--violet);padding:1px 12px;font-size:14px}
+dd{margin:0}
+.instructions p{font-size:14px}
+figure{position:relative;margin:0;align-self:center;grid-column:2;grid-row:1 / span 2;border-radius:24px;box-shadow:0 0 0 1px var(--line);padding:12px}
+figure label{position:absolute;right:14px;top:14px;border-radius:18px;background:var(--soft);display:flex;align-items:center;gap:6px;cursor:pointer;line-height:32px;font-size:13px;padding:1px 12px 1px 9px;color:var(--violet)}
+figure input{accent-color:var(--violet);height:16px;width:16px;margin:0}
+figure a,figure img{display:block;width:100%;height:auto}
+figure a:last-child,figure:has(input:not(:checked)) a:first-of-type{display:none}
+figure:has(input:not(:checked)) a:last-child{display:block}
+footer{align-items:center;gap:18px}
+@media(max-width:1000px){
+  .sheet{display:flex;flex-direction:column;max-width:650px;gap:24px;border-radius:26px}
+  figure{width:100%}
+  .sheetInfo{align-self:auto}
+  header,footer{max-width:650px}
+  .instructions{border:0;padding:0}
+}
+@media(max-width:550px){
+  .sheet{padding:21px 18px}
+  .brand{font-size:16px;gap:7px}
+  .brand b{font-size:15px;margin-left:0;padding-left:7px}
+  .brand svg{width:32px;height:32px}
+  .back{font-size:13px;gap:3px}
+  .files{display:grid;grid-template-columns:1fr 1fr}
+  .files .primary{grid-column:1 / -1}
+  .files a{padding:0 7px;min-height:44px}
+  figure{padding:6px}
+  figure label{font-size:12px;top:7px;right:7px;line-height:28px}
+}
+@media(max-width:375px){.brand span{display:none}.brand b{border:0;padding:0}}

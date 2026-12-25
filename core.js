@@ -28,7 +28,48 @@ const Wrap = (() => {
       throw Error('未识别到足够的灰底和白色区域。');
     const {labels, parts} = regions(coverage);
     outlines(coverage, labels, parts);
-    return {data, coverage, parts, full};
+    return {data, coverage, parts, full, drawing:drawingParts(parts)};
+  }
+
+  // Keep the calibration chart and the paint mask intact. For the matching
+  // Firefly sheet, split the joined roof and whole rear surround in the drawing
+  // only. Unknown revisions keep their own measured outlines.
+  function drawingParts(parts) {
+    const p=parts[7];
+    if(parts.length!==25||p?.id!==8||p.count!==97425)return parts;
+    const rings=Array.from(p.d.matchAll(/M([^Z]+)Z/g),m=>m[1].split(' ').map(xy=>xy.split(',').map(Number)));
+    if(rings.length!==2)return parts;
+    const [rim,slit]=rings;
+    // Follow the outside clockwise and the existing narrow opening back
+    // in the opposite direction. Never replace either edge by a centreline.
+    function orient(points,clockwise) {
+      const area=points.reduce((a,[x,y],i)=>{
+        const [u,v]=points[(i+1)%points.length];
+        return a+x*v-y*u;
+      },0);
+      if((area>0)!==clockwise)points.reverse();
+    }
+    orient(rim,true);
+    orient(slit,false);
+    function anchor(points,x,y) {
+      let index=-1, distance=4;
+      for(let i=0;i<points.length;i++){
+        const d=Math.hypot(points[i][0]-x,points[i][1]-y);
+        if(d<distance){distance=d;index=i;}
+      }
+      return index;
+    }
+    const top=anchor(rim,641.5,396.77), bottom=anchor(rim,641.5,627.15);
+    const a=anchor(slit,636.5,403.12), b=anchor(slit,636.5,620.9);
+    if([top,bottom,a,b].includes(-1)||top===bottom||a===b)return parts;
+    const walk=(ring,i,j)=>i<=j?ring.slice(i,j+1):ring.slice(i).concat(ring.slice(0,j+1));
+    // Close the two short bridges at the tips of the opening. Keep the
+    // upper and lower rear pillars in the same selectable path as the band.
+    const piece=(id,name,x,points)=>({id,name,x,y:512,radius:18,d:'M'+points.join(' ')+'Z'});
+    return [...parts.slice(0,7),
+      piece('08A','车顶',512,[...walk(rim,bottom,top),...walk(slit,a,b)]),
+      piece('08B','灵动尾环',659,[...walk(rim,top,bottom),...walk(slit,b,a)]),
+      ...parts.slice(8)];
   }
 
   function regions(mask) {
@@ -165,6 +206,6 @@ const Wrap = (() => {
     }
     return out;
   }
-  return {N, LIMIT, decode, composite};
+  return {N, LIMIT, decode, composite, drawingParts};
 })();
 if (typeof module !== 'undefined') module.exports=Wrap;

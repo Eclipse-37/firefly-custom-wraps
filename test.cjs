@@ -26,6 +26,43 @@ test.equal(model.parts.length,3);
 test.equal(model.parts[0].count,400*400-64*64);
 test.equal(model.parts[0].d.split('M').length-1,2);
 test(model.parts.every(p=>p.d.endsWith('Z')));
+test.equal(model.drawing,model.parts);
+// Synthetic connected region with a thin enclosed slot and two short bridges.
+const fixture=Array.from({length:25},(_,i)=>({...model.parts[1],id:i+1}));
+const rim='M400,390 641.5,396.77 710,390 710,630 641.5,627.15 400,630Z';
+const slit='M636.5,403.12 628,512 636.5,620.9 625,512Z';
+fixture[7]={...fixture[7],count:97425,d:rim+slit};
+const drawing=W.drawingParts(fixture);
+test.equal(drawing.length,26);
+test.deepEqual(drawing.slice(7,10).map(p=>p.id),['08A','08B',9]);
+test.match(drawing[7].d,/400,390/);
+test.doesNotMatch(drawing[7].d,/710,390/);
+test.match(drawing[8].d,/710,390 710,630/);
+test.doesNotMatch(drawing[8].d,/400,390/);
+test.equal(fixture[7].d,rim+slit);
+const work=designs.layered({parts:fixture,drawing},'custom','');
+for(const id of ['08A','08B'])for(const kind of ['zone','paint'])
+  test.equal(work.split('id="'+kind+'-'+id+'"').length,2);
+test(work.includes(rim+slit));
+fixture[7].d=rim;
+test.equal(W.drawingParts(fixture),fixture);
+fixture[7].d=rim+slit.replace('636.5,403.12','636.5,440');
+test.equal(W.drawingParts(fixture),fixture);
+// The two published drawings have identical, individually closed paths.
+const guideFile=name=>fs.readFileSync(path.join(__dirname,'templates','firefly','Firefly-UV-'+name));
+const pathsFor=name=>{
+  const source=guideFile(name+'.svg').toString();
+  test.doesNotMatch(source,/<image|<script|foreignObject|data:/i);
+  const paths=[...source.matchAll(/<path id="zone-(\d\d[AB]?)"[^>]* d="(M[^MZ]+Z)"/g)];
+  test.deepEqual(paths.map(m=>m[1]),drawing.map(p=>String(p.id).padStart(2,'0')));
+  return paths.map(m=>m[2]);
+};
+test.deepEqual(pathsFor('Outline'),pathsFor('Numbered'));
+const pngGuide=guideFile('Outline.png');
+test.equal(pngGuide.readUInt32BE(16),1024);
+test.equal(pngGuide.readUInt32BE(20),1024);
+test.equal(pngGuide[25],6);
+console.log('Passed · independent 08A/08B, original mask, fallback, and published UV guides');
 test(model.coverage[200*N+650]>=127 && model.coverage[200*N+650]<=135);
 const art=new Uint8ClampedArray(sheet.length);
 const ink=[8,91,183,255];

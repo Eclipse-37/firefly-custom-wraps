@@ -1,14 +1,20 @@
 # Firefly 萤火虫 · 拉花贴贴
 
-**[打开网页版](https://eclipse-37.github.io/firefly-custom-wraps/)**　·　[下载离线版](https://github.com/Eclipse-37/firefly-custom-wraps/archive/refs/heads/main.zip)　·　[车机校准记录](docs/calibration.md)
+**[打开网页版](https://eclipse-37.github.io/firefly-custom-wraps/)**　·　[下载 UV 线稿](https://eclipse-37.github.io/firefly-custom-wraps/templates/firefly/)　·　[下载离线版](https://github.com/Eclipse-37/firefly-custom-wraps/archive/refs/heads/main.zip)　·　[车机校准记录](docs/calibration.md)
 
-给车机里的萤火虫换一套拉花。第一次导入 App 原模板，之后用同一个浏览器打开就能直接编辑。选一张图或用多张图片拼贴，合成一张 **1024 × 1024 PNG**，也可以保存分层 SVG。无需登录，所有图片都在本机处理。
+拉花贴贴是车友制作的 Firefly 萤火虫 3D 车模自定义拉花工具。第一次导入 App 原模板，之后用同一个浏览器打开就能直接编辑。选一张图或用多张图片拼贴，合成一张 **1024 × 1024 PNG**，也可以保存分层 SVG。无需登录，所有图片都在本机处理。
 
 | [星轨漫游](examples/orbit.svg) | [潮汐信号](examples/shore.svg) | [柑橘列车](examples/grove.svg) |
 | :---: | :---: | :---: |
 | <img src="examples/orbit.svg" alt="紫色星轨和萤光弧线" width="226"> | <img src="examples/shore.svg" alt="薄荷绿的潮汐和星光" width="226"> | <img src="examples/grove.svg" alt="橙色弧线和果实" width="226"> |
 
-上面是三张可编辑的原创平面图案。首页车辆插画用于选色参考，车机效果以实际应用为准。仓库不分发厂商模板及其描摹轮廓。
+上面是三张可编辑的原创平面图案。首页车辆插画用于选色参考，车机效果以实际应用为准。仓库不含 App 原模板。
+
+## 萤火虫 UV 分区线稿
+
+[透明 SVG 线稿](templates/firefly/Firefly-UV-Outline.svg) · [透明 PNG](templates/firefly/Firefly-UV-Outline.png) · [编号 SVG](templates/firefly/Firefly-UV-Numbered.svg) · [分区说明](templates/firefly/README.md)
+
+**08A 是车顶，08B 是整条灵动尾环。** 在线稿中选中 08B 填色，中间窄带、两侧后柱和两端就会一起变色。25 个校准编号维持原样，供绘图的闭合路径共 26 条。分色线是社区参考，车机接缝仍待校准。线稿用于排版与分色，首次使用网页版仍请导入 App 下载的原模板。
 
 ## 第一次使用
 
@@ -39,11 +45,12 @@
 | --- | --- |
 | 01 · 底色 | 保留灰底和白区。透明模式下此层为空。 |
 | 02 · 图案 | 每张图是独立子图层，保留顺序和变换。示例保留矢量元素。编辑时请保留父层剪裁路径。 |
-| 03 · 分区参考 | 默认隐藏。开启后查看每个白区的边界和编号。导出前再次隐藏。 |
+| 02b · 独立分色 | 匹配当前模板时提供。通过对象列表选中 `paint-08A` 或 `paint-08B`，为指定区域设置填充。默认无填色。 |
+| 03 · 分区参考 | 默认隐藏。开启后查看绘图分区的边界和编号。导出前再次隐藏。 |
 
 导入的每张图片（含 SVG）都以 PNG 嵌入工作稿，长边最多 2048 像素，不包含原始 SVG 代码和文件名。请另存源文件。分层工作稿请用矢量编辑器打开，重新导入网站会把它作为一张图片处理。
 
-按**整个页面**导出 1024 × 1024 PNG，避免只导出选区。画板、方向和灰色留白都保持原位。对于不识别图层名称的编辑器，可查找 SVG 中的 `artwork` 和 `guide` 组。透明背景是试验选项，实际车机如何处理透明像素仍需验证。
+按**整个页面**导出 1024 × 1024 PNG，避免只导出选区。画板、方向和灰色留白都保持原位。对于不识别图层名称的编辑器，可查找 SVG 中的 `artwork`、`panel-colors` 和 `guide` 组。透明背景是试验选项，实际车机如何处理透明像素仍需验证。
 
 ## 给车身位置做一次校准
 
@@ -74,4 +81,4 @@
 
 使用步骤与上传限制由项目作者依据 firefly 萤火虫 App「3D 车模自定义拉花」页面中的《3D车模自定义拉花FAQ》和《拉花创作指南》自行整理。FAQ 描述了车机 aster 紫菀 2.2.0 的相关功能。原文和最新模板请在 App 内上述入口查看。项目组织方式参考 [Tesla Custom Wraps](https://github.com/teslamotors/custom-wraps)，不采用其车型模板或上传规则。
 
-本项目由社区独立制作，与 firefly 萤火虫、蔚来或 Tesla 无隶属或授权背书关系。项目的原创代码、文档和三张原创示例按 [MIT 许可证](LICENSE) 提供。品牌名称仅用于说明兼容对象。厂商模板、官方文档、商标、其他第三方内容及用户导入的素材不在该许可范围内。保留出处不等于获得再分发授权。请勿把官方原图、截图、转描轮廓或含这些内容的导出文件提交到公开仓库。
+本项目由社区独立制作，与 firefly 萤火虫、蔚来或 Tesla 无隶属或授权背书关系。项目的原创代码、文档和三张原创示例按 [MIT 许可证](LICENSE) 提供。品牌名称仅用于说明兼容对象。[社区 UV 线稿](templates/firefly/README.md)、厂商模板、官方文档、商标、其他第三方内容及用户导入的素材均不在该许可范围内。线稿依据上述 App 模板绘制，未获得厂商背书。请勿提交 App 原图、截图、含原模板的工作稿或未获许可的第三方素材。

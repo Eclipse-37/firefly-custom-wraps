@@ -69,6 +69,8 @@ h2{font-size:20px;letter-spacing:.01em;line-height:1.4}
 .privacy{font-size:13px;justify-content:center;gap:6px}
 .privacy .icon{width:16px;height:16px}
 footer{display:flex;justify-content:space-between;color:#73748a;padding:19px 6px 24px;font-size:12px}
+footer a,.steps a{color:var(--violet);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){footer a{margin:4px 0 4px 10px}}
 #restore{text-align:center;min-height:65vh;padding-top:24vh}
 .board{padding:16px 20px;display:flex;flex-direction:column;position:relative}
 .toolbar,.panelTop,.dialogHead,.line,.toggle{justify-content:space-between;gap:6px}

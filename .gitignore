@@ -8,6 +8,9 @@
 !examples/orbit.svg
 !examples/shore.svg
 !examples/grove.svg
+!templates/firefly/Firefly-UV-Outline.svg
+!templates/firefly/Firefly-UV-Outline.png
+!templates/firefly/Firefly-UV-Numbered.svg
 /local/
 /artifacts/
 node_modules/

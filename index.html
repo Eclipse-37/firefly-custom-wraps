@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob: 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Firefly 萤火虫 · 拉花贴贴</title>
-  <meta name="description" content="用喜欢的图片拼出萤火虫车机拉花。浏览器本地编辑，导出 1024 × 1024 PNG 和分层 SVG。">
+  <title>Firefly 萤火虫 · 拉花贴贴 | 3D 车模自定义拉花与 UV 线稿</title>
+  <meta name="description" content="拉花贴贴是车友制作的 Firefly 萤火虫 3D 车模拉花工具。下载 UV 线稿，在浏览器本地拼贴图片，导出车机用 1024 × 1024 PNG 和分层 SVG。">
+  <link rel="canonical" href="https://eclipse-37.github.io/firefly-custom-wraps/">
   <link rel="stylesheet" href="style.css">
   <script defer src="core.js"></script>
   <script defer src="designs.js"></script>
@@ -215,7 +216,7 @@
   </div>
   <p id="restore">正在检查本机模板…</p>
 </main>
-<footer>车友自制 · 仅用于数字车模 <span>模板来自萤火虫 App，本站与厂商无隶属关系</span></footer>
+<footer>车友自制 · 仅用于数字车模 <a href="templates/firefly/index.html" target="_blank" rel="noopener">下载 UV 分区线稿 ↗</a><span>模板来自萤火虫 App，本站与厂商无隶属关系</span></footer>
 <div id="notice" hidden role="alert"></div>
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="dialogHead"><h2 id="guideTitle">如何使用</h2><button id="dismiss" aria-label="关闭教程" title="关闭教程" class="square exit"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
@@ -223,7 +224,7 @@
     <section><svg aria-hidden="true" viewBox="0 0 112 92"><rect width="112" height="92" rx="20" fill="#E7E1FC"/><rect x="35" y="10" width="42" height="72" rx="9" fill="#514892"/><rect x="38" y="14" width="36" height="64" rx="6" fill="white"/><rect x="49" y="17" width="14" height="3" rx="2" fill="#514892"/><circle cx="56" cy="46" r="21" fill="#E8FF5A"/><use href="#i-down" x="44" y="34" width="24" height="24" stroke="#29304A" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
       <div><h3>01　从 App 下载模板</h3><p>打开萤火虫 App，进入「爱车设置 → 车机图片个性化 → 3D 车模自定义拉花」，下载原始 PNG。第一次选好模板，下次在这个浏览器就能直接编辑。</p></div></section>
     <section><svg aria-hidden="true" viewBox="0 0 112 92"><rect width="112" height="92" rx="20" fill="#D4F1EC"/><rect x="22" y="19" width="68" height="54" rx="8" fill="#368887"/><path d="M27 62 46 44 58 56 70 39 85 54V68H27Z" fill="#A3E2D7"/><circle cx="42" cy="35" r="8" fill="#FFF2B2"/><path d="M76 50 99 65 87 67 82 79Z" fill="#303661" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg>
-      <div><h3>02　拼好每一层</h3><p>点「添加图片」可多选，也能分批拖入。点选图层后拖动，用滚轮或双指缩放。上移、下移改变遮挡顺序，换图只替换选中层。白区之外自动裁掉，可用「完整」找回移出的图片。</p></div></section>
+      <div><h3>02　拼好每一层</h3><p>点「添加图片」可多选，也能分批拖入。点选图层后拖动，用滚轮或双指缩放。上移、下移改变遮挡顺序，换图只替换选中层。白区之外自动裁掉，可用「完整」找回移出的图片。 需要在绘图软件中分色？<a href="templates/firefly/index.html" target="_blank" rel="noopener">下载 UV 线稿 ↗</a></p></div></section>
     <section><svg aria-hidden="true" viewBox="0 0 112 92"><rect width="112" height="92" rx="20" fill="#FFEDD2"/><rect x="10" y="15" width="92" height="62" rx="9" fill="#29304A"/><rect x="14" y="19" width="84" height="54" rx="6" fill="#FFFCF2"/><circle cx="69" cy="43" r="21" fill="#DAD4FD"/><path d="M38 47Q38 44 48 42L57 34H75L83 43V53H38Z" fill="#7369BD"/><path d="M52 42 58 36H74L79 42Z" fill="#313656"/><g fill="#29304A"><circle cx="48" cy="52" r="5"/><circle cx="74" cy="52" r="5"/></g></svg>
       <div><h3>03　下载并应用到车机</h3><p>点击「下载PNG」合成一张拉花，用车机同一账号在上述 App 入口上传原文件。通过审核后，到车机「灵感空间 → 3D 车模 → 拉花设置 → DIY」下载并应用。</p></div></section>
   </div>
